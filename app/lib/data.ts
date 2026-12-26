@@ -82,19 +82,6 @@ export async function fetchCardsByDeck(deckId: string, userId: string) {
   }
 }
 
-export async function fetchCardById(cardId: string) {
-  try {
-    const data = await sql<Card[]>`
-      SELECT * FROM cards
-      WHERE card_id = ${cardId}
-    `;
-    return data[0];
-  } catch (error) {
-    console.error('Database Error:', error);
-    throw new Error('Failed to fetch card.');
-  }
-}
-
 export async function fetchDueReviews(userId: string) {
   try {
     const data = await sql<DueReview[]>`
