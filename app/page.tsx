@@ -9,6 +9,7 @@ import {
 } from '@heroicons/react/24/outline';
 import Link from 'next/link';
 import { lusitana, notoSerifJp } from '@/app/ui/fonts';
+import GuestDemoButton from '@/app/ui/guest-demo-button';
 //import Image from 'next/image';
 import {Brain} from 'lucide-react'
 
@@ -346,10 +347,13 @@ export default function Page() {
                   active recall, spaced repetition, and short daily review
                   sessions that target the right material at the right time.
                 </p>
-                <div className="mt-8 flex flex-wrap gap-4">
+                <div className="mt-8">
+                  <GuestDemoButton />
+                </div>
+                <div className="mt-6 flex flex-wrap gap-4">
                   <Link
                     href="/signup"
-                    className="inline-flex items-center gap-3 rounded-xl bg-blue-600 px-6 py-3 text-sm font-medium text-white shadow-[0_18px_40px_rgba(37,99,235,0.26)] transition-colors hover:bg-blue-500"
+                    className="inline-flex items-center gap-3 rounded-xl border border-blue-300 bg-white px-6 py-3 text-sm font-medium text-blue-800 shadow-[0_14px_34px_rgba(15,23,42,0.08)] transition-colors hover:border-blue-400 hover:bg-blue-50"
                   >
                     <span>Start Training</span> <ArrowRightIcon className="w-4" />
                   </Link>

@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 import { ArrowLeft, BrainCogIcon, Sparkles } from 'lucide-react';
 import LoginForm from '@/app/ui/login-form';
+import GuestDemoButton from '@/app/ui/guest-demo-button';
 
 export default function LoginPage() {
     return (
@@ -56,6 +57,14 @@ export default function LoginPage() {
                                 <LoginForm />
                             </Suspense>
                         </div>
+                    </div>
+
+                    <div className="rounded-[1.5rem] border border-blue-100 bg-white/85 p-5 shadow-[0_18px_40px_rgba(15,23,42,0.06)] backdrop-blur">
+                        <p className="text-sm font-medium text-slate-900">No account yet?</p>
+                        <p className="mt-1 mb-4 text-sm text-slate-600">
+                            Open a temporary demo account with sample decks and due cards. Nothing to fill in.
+                        </p>
+                        <GuestDemoButton className="inline-flex w-full items-center justify-center gap-3 rounded-xl bg-blue-600 px-6 py-3 text-sm font-medium text-white shadow-[0_18px_40px_rgba(37,99,235,0.26)] transition-colors hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-60" />
                     </div>
                 </div>
             </div>
