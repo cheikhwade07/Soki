@@ -5,6 +5,8 @@ Soki is a memory-focused study app built around active recall and spaced repetit
 Live app:
 - https://soki-eight.vercel.app/
 
+Try it without an account: open the live app and choose **Try the demo**. Soki creates a temporary account with sample decks and cards that are due now, so you can review straight away. See [Demo mode](#demo-mode).
+
 Core flow:
 - create decks
 - add cards manually or generate them from a PDF
@@ -40,21 +42,23 @@ Core flow:
 
 ## Project Structure
 
-- [app](/C:/Users/seydi/OneDrive/Desktop/Winter%202026/MindHack/Soki/app)
+- [app](app)
   - Next.js app, routes, UI, API bridges
-- [Backend.py](/C:/Users/seydi/OneDrive/Desktop/Winter%202026/MindHack/Soki/Backend.py)
+- [Backend.py](Backend.py)
   - FastAPI backend for PDF parsing, AI generation, and FSRS review updates
-- [auth.ts](/C:/Users/seydi/OneDrive/Desktop/Winter%202026/MindHack/Soki/auth.ts)
+- [auth.ts](auth.ts)
   - Auth.js / NextAuth setup
-- [app/lib/data.ts](/C:/Users/seydi/OneDrive/Desktop/Winter%202026/MindHack/Soki/app/lib/data.ts)
+- [app/lib/data.ts](app/lib/data.ts)
   - database reads
-- [app/lib/action.ts](/C:/Users/seydi/OneDrive/Desktop/Winter%202026/MindHack/Soki/app/lib/action.ts)
+- [app/lib/action.ts](app/lib/action.ts)
   - server actions for deck/card management
-- [app/api/generate-cards/route.ts](/C:/Users/seydi/OneDrive/Desktop/Winter%202026/MindHack/Soki/app/api/generate-cards/route.ts)
+- [app/lib/guest.ts](app/lib/guest.ts)
+  - guest demo accounts: sample data, expiry, and the hourly cap
+- [app/api/generate-cards/route.ts](app/api/generate-cards/route.ts)
   - Next.js bridge from frontend upload to FastAPI backend
-- [app/api/review-card/route.ts](/C:/Users/seydi/OneDrive/Desktop/Winter%202026/MindHack/Soki/app/api/review-card/route.ts)
+- [app/api/review-card/route.ts](app/api/review-card/route.ts)
   - Next.js bridge from review UI to FSRS backend update
-- [app/seed/route.ts](/C:/Users/seydi/OneDrive/Desktop/Winter%202026/MindHack/Soki/app/seed/route.ts)
+- [app/seed/route.ts](app/seed/route.ts)
   - development-only reset/seed endpoint
 
 ## Environment Variables
@@ -70,6 +74,14 @@ NEXTAUTH_URL=http://localhost:3000
 BACKEND_API_URL=http://127.0.0.1:8000
 GEMINI_API_KEY=<your-own-gemini-key>
 ```
+
+Optional:
+
+```env
+GUEST_DEMO_MAX_PER_HOUR=60
+```
+
+`GUEST_DEMO_MAX_PER_HOUR` caps how many demo accounts the app creates in a rolling hour. It defaults to 60 when unset or invalid.
 
 Important:
 - each developer should use their own Postgres database
@@ -195,6 +207,18 @@ Safe usage:
 ```text
 /seed?confirm=RESET_SOKI_DEMO_DATA
 ```
+
+## Demo mode
+
+**Try the demo** on the landing page and the login page signs a visitor in without a form. One click creates a fresh account, seeds it with four decks and eight cards, and opens the dashboard. Five of those cards are already due, so the review loop works on arrival.
+
+How a demo account differs from a real one:
+
+- Its email sits on the reserved domain `demo.soki.invalid`, which is how the server recognizes it. No extra table or column.
+- Sign-up refuses that domain, and password login refuses it too. Nobody can log into a demo account or park a real one on the domain.
+- It cannot generate cards from a PDF. That path spends a shared Gemini quota, so the server returns 403 and the upload panel offers a free account instead. Decks, cards, editing, and review all work.
+- The app deletes demo accounts older than 24 hours whenever it creates a new one. The delete matches the demo domain only.
+- `GUEST_DEMO_MAX_PER_HOUR` limits how many are created per hour. Past the cap, the button reports that the demo is busy.
 
 ## Main Flows
 
