@@ -1,9 +1,12 @@
 import { auth } from '@/auth';
 import { revalidatePath } from 'next/cache';
 import postgres from 'postgres';
+import { isGuestUserId } from '@/app/lib/guest';
 
 const sql = postgres(process.env.POSTGRES_URL!, { ssl: 'require', prepare: false });
 const DAILY_UPLOAD_LIMIT = 5;
+const GUEST_GENERATION_MESSAGE =
+  'Generating cards from a PDF needs a free account, because it runs on a shared AI quota. Everything else in the demo works, including review.';
 
 async function ensureGenerationUploadsTable() {
   await sql`
@@ -89,6 +92,16 @@ export async function GET() {
       return Response.json({ error: 'Unauthorized.' }, { status: 401 });
     }
 
+    if (await isGuestUserId(userId)) {
+      return Response.json({
+        isGuest: true,
+        guestMessage: GUEST_GENERATION_MESSAGE,
+        dailyUploadLimit: 0,
+        uploadsToday: 0,
+        uploadsRemainingToday: 0,
+      });
+    }
+
     await ensureGenerationUploadsTable();
 
     const uploadCountResult = await sql<{ count: string }[]>`
@@ -101,6 +114,7 @@ export async function GET() {
     const uploadsToday = Number(uploadCountResult[0]?.count ?? '0');
 
     return Response.json({
+      isGuest: false,
       dailyUploadLimit: DAILY_UPLOAD_LIMIT,
       uploadsToday,
       uploadsRemainingToday: Math.max(0, DAILY_UPLOAD_LIMIT - uploadsToday),
@@ -122,6 +136,12 @@ export async function POST(request: Request) {
 
     if (!userId) {
       return Response.json({ error: 'Unauthorized.' }, { status: 401 });
+    }
+
+    // Checked before anything else touches the AI backend: guest accounts must
+    // never spend the owner's Gemini quota.
+    if (await isGuestUserId(userId)) {
+      return Response.json({ error: GUEST_GENERATION_MESSAGE }, { status: 403 });
     }
 
     const backendUrl = process.env.BACKEND_API_URL;

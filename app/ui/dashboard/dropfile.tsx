@@ -16,6 +16,7 @@ export function DropFiles({ deckId }: DropFilesProps) {
     const [uploading, setUploading] = useState(false);
     const [message, setMessage] = useState<string | null>(null);
     const [uploadsRemainingToday, setUploadsRemainingToday] = useState<number>(5);
+    const [guestMessage, setGuestMessage] = useState<string | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     useEffect(() => {
@@ -31,6 +32,14 @@ export function DropFiles({ deckId }: DropFilesProps) {
                 const payload = await readJsonSafely(response);
 
                 if (!response.ok || cancelled) {
+                    return;
+                }
+
+                if (payload?.isGuest) {
+                    setGuestMessage(
+                        payload?.guestMessage ??
+                        'Generating cards from a PDF needs a free account. Everything else in the demo works.',
+                    );
                     return;
                 }
 
@@ -165,6 +174,28 @@ export function DropFiles({ deckId }: DropFilesProps) {
             setUploading(false);
         }
     };
+
+    if (guestMessage) {
+        return (
+            <div className="space-y-4">
+                <div className="rounded-2xl border border-blue-200 bg-blue-50 p-6 text-center">
+                    <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-blue-700">
+                        <WandSparkles className="h-6 w-6" />
+                    </div>
+                    <p className="text-base font-medium text-slate-900">
+                        PDF generation is off in the demo
+                    </p>
+                    <p className="mx-auto mt-2 max-w-xl text-sm text-slate-600">{guestMessage}</p>
+                    <a
+                        href="/signup"
+                        className="mt-5 inline-flex items-center rounded-xl bg-blue-600 px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-blue-500"
+                    >
+                        Create a free account
+                    </a>
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className="space-y-4">
