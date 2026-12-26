@@ -1,11 +1,18 @@
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import SideNav from '@/app/ui/dashboard/sidenav';
 import { auth } from '@/auth';
-import { isGuestUserId } from '@/app/lib/guest';
+import { getAccountType } from '@/app/lib/guest';
 
 export default async function Layout({ children }: { children: React.ReactNode }) {
     const session = await auth();
-    const isGuest = session?.user?.id ? await isGuestUserId(session.user.id) : false;
+    const accountType = session?.user?.id ? await getAccountType(session.user.id) : null;
+
+    if (!accountType) {
+        redirect('/api/session-expired');
+    }
+
+    const isGuest = accountType === 'guest';
 
     return (
         <div className="flex h-screen flex-col bg-[radial-gradient(circle_at_top,rgba(219,234,254,0.95),rgba(239,246,255,0.88)_34%,rgba(248,250,252,1)_72%)] md:flex-row md:overflow-hidden">

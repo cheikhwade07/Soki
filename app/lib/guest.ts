@@ -16,15 +16,20 @@ export function isGuestEmail(email: string) {
   return email.trim().toLowerCase().endsWith(`@${GUEST_EMAIL_DOMAIN}`);
 }
 
-export async function isGuestUserId(userId: string) {
+/** Returns null when the account no longer exists. */
+export async function getAccountType(userId: string): Promise<'guest' | 'member' | null> {
   const rows = await sql<{ is_guest: boolean }[]>`
-    SELECT TRUE AS is_guest
+    SELECT email LIKE ${GUEST_EMAIL_LIKE} AS is_guest
     FROM users
     WHERE user_id = ${userId}
-      AND email LIKE ${GUEST_EMAIL_LIKE}
   `;
 
-  return rows.length > 0;
+  if (rows.length === 0) return null;
+  return rows[0].is_guest ? 'guest' : 'member';
+}
+
+export async function isGuestUserId(userId: string) {
+  return (await getAccountType(userId)) === 'guest';
 }
 
 function maxGuestsPerHour() {
