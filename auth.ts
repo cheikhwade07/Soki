@@ -3,6 +3,7 @@ import { authConfig } from './auth.config';
 import Credentials from 'next-auth/providers/credentials';
 import { z } from 'zod';
 import type { User } from '@/app/lib/definitions';
+import { createGuestUser, isGuestEmail } from '@/app/lib/guest';
 import bcrypt from 'bcrypt';
 import postgres from 'postgres';
 
@@ -29,6 +30,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
                     .safeParse(credentials);
                 if (parsedCredentials.success) {
                     const {email, password} = parsedCredentials.data;
+                    // Guest demo accounts hold an unusable random password hash.
+                    // Refusing the domain here keeps them off this path entirely.
+                    if (isGuestEmail(email)) {
+                        console.log('Password login is not available for demo accounts');
+                        return null;
+                    }
                     const user = await getUser(email);
                     if (!user) return null;
                     const passwordsMatch = await bcrypt.compare(password, user.password_hash);
@@ -38,6 +45,23 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
                 return null;
             },
 
+        }),
+        Credentials({
+            id: 'guest',
+            name: 'Guest demo',
+            credentials: {},
+            // Takes no input: the account is created here, so a visitor can never
+            // ask to be signed in as somebody else.
+            async authorize() {
+                const guest = await createGuestUser();
+
+                if (!guest) {
+                    console.log('Guest demo is at its hourly limit');
+                    return null;
+                }
+
+                return { id: guest.userId, email: guest.email };
+            },
         }),
     ],
     callbacks: {

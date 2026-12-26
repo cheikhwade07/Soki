@@ -2,6 +2,7 @@
 import bcrypt from 'bcrypt';
 import postgres from 'postgres';
 import { z } from 'zod';
+import { isGuestEmail } from '@/app/lib/guest';
 
 
 const sql = postgres(process.env.POSTGRES_URL!, { ssl: 'require', prepare: false });
@@ -19,6 +20,12 @@ export async function POST(request: Request) {
         }
 
         const { email, password } = parsed.data;
+
+        // The demo domain is reserved for throwaway guest accounts, which are
+        // deleted after a day. Nobody should be able to park a real account there.
+        if (isGuestEmail(email)) {
+            return Response.json({ error: 'That email domain is reserved.' }, { status: 400 });
+        }
 
         // Check if user already exists
         const existing = await sql`SELECT user_id FROM users WHERE email = ${email}`;

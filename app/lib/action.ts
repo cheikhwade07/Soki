@@ -55,6 +55,17 @@ export async function authenticate(
     }
 }
 
+export async function startGuestDemo() {
+    try {
+        await signIn('guest', { redirectTo: '/dashboard' });
+    } catch (error) {
+        if (error instanceof AuthError) {
+            return 'Could not start the demo right now. Please try again in a moment, or create a free account.';
+        }
+        throw error;
+    }
+}
+
 export async function createDeckAction(formData: FormData) {
     const session = await auth();
     const userId = requireUserId(session?.user?.id);
